@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mipil Pharmacy & Mart </title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/png" href="images/favicon.png">
+</head>
+<body>
+
+  <header class="navbar">
+    <a href="#" class="logo">Mipill</a>
+
+    <nav class="nav-links" id="navLinks">
+      <a href="#about">About</a>
+      <a href="#services">Services</a>
+      <a href="#products">Products</a>
+      <a href="#contact">Contact</a>
+    </nav>
+
+    <div class="nav-right">
+      <a href="shop.html" class="cart-btn">Shop</a>
+      <a href="#" class="cart-btn" id="cartBtn">Cart (<span id="cartCount">0</span>)</a>
+      <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+    </div>
+  </header>
+
+  <main>
+
+
+  <section id="about" class="section">
+    <div class="about-text">
+     <h2 class="about-title">
+      <span class="t-name">Mipill</span>
+      <span class="t-pharmacy">Pharmacy</span>
+      <span class="t-and">&amp;</span>
+      <span class="t-mart">Mart</span>
+    </h2>
+      <p class="section-text">
+        Your trusted one-stop pharmacy and shopping mart. We provide quality
+        medicines, health products, and everyday essentials, all under one roof.
+      </p>
+    </div>
+    <div class="cards about-cards">
+      <a href="shop.html#pharmacy" class="card big-card">
+        <img src="images/pharmfront.png" alt="Mipill Pharmacy front view">
+        <div class="big-card-body">
+          <h3>Our Pharmacy</h3>
+          <p>Genuine medicines and health advice from licensed pharmacists.</p>
+          <span class="card-link">Visit the Pharmacy →</span>
+        </div>
+      </a>
+      <a href="shop.html#mart" class="card big-card">
+        <img src="images/martfront.jpg" alt="Mipill Mart front view">
+        <div class="big-card-body">
+          <h3>Our Mart</h3>
+          <p>Groceries, toiletries and household items at fair prices.</p>
+          <span class="card-link">Visit the Mart →</span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+
+  <section id="services" class="section alt">
+    <h2>Our Services</h2>
+    <div class="cards" id="homeServices"></div>
+    <a href="shop.html#services" class="view-all">View All Services</a>
+  </section>
+
+  
+  <section id="products" class="section">
+    <h2>Featured Products</h2>
+    <div class="cards" id="homeProducts"></div>
+    <a href="shop.html#mart" class="view-all">View All Products</a>
+  </section>
+
+ 
+<section id="contact" class="section alt">
+  <h2>Contact Us</h2>
+  <p class="section-text">Have a question or a problem? Send us a message and we'll get back to you.</p>
+
+  <div class="contact-wrap">
+    <form id="contactForm" class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+      <label for="fullName">Full Name</label>
+      <input type="text" id="fullName" name="name" placeholder="Your full name" required>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" name="email" placeholder="you@example.com" required>
+
+      <label for="message">Describe your problem</label>
+      <textarea id="message" name="message" rows="6" placeholder="Tell us how we can help..." required></textarea>
+
+      <button type="submit" class="add-btn">Send Message</button>
+      <p id="formStatus" class="form-status"></p>
+      <div class="cards">
+  <div class="card hours-card" >
+    <h3>Opening Hours</h3>
+    <p>Mon - Sat: 7am - 10am</p>
+    <p>Sunday: 3pm - 10pm</p>
+  </div>
+</div>
+    </form>
+  </div>
+</section>
+
+</main>
+<footer class="footer">
+  <div class="footer-grid">
+    <div>
+      <h3 class="footer-h3">Mipill Pharmacy & Mart</h3>
+      <p>Your trusted pharmacy and shopping mart.</p>
+    </div>
+    <div>
+      <h4>Contact</h4>
+      <p>Location: Pantang Village Road, Accra Near Mr.Smith Hotel</p>
+      <p>Phone: +233 55 921 2092 / +233 20 074 4292</p>
+    </div>
+  </div>
+  <p class="footer-bottom">© 2026 MyWebsite. All rights reserved.</p>
+</footer>   
+<script src="js/main.js"></script>
+</body>
+</html>

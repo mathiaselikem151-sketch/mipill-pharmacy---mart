@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mipil Pharmacy & Mart</title>
+  <meta name="description" content="Browse our shopping mart and pharmacy products.">
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+  <header class="navbar">
+        <a href="index.html" class="logo">Mipill</a>
+
+        <nav class="nav-links" id="navLinks">
+        <a href="index.html">Home</a>
+        <a href="#mart">Mart</a>
+        <a href="#pharmacy">Pharmacy</a>
+        <a href="#services">Services</a>
+        </nav>
+
+        <div class="nav-right">
+        <a href="#" class="cart-btn" id="cartBtn">Cart (<span id="cartCount">0</span>)</a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">☰</button>
+        </div>
+  </header>
+
+  <main>
+
+    <section class="search-section">
+      <form id="searchForm" class="search-form" role="search">
+        <input type="search" id="searchInput" placeholder="Search products and services..." aria-label="Search">
+        <button type="submit" class="add-btn">Search</button>
+      </form>
+    </section>
+
+    <section id="mart" class="section">
+      <h2>Our Mart</h2>
+      <p class="section-text">Groceries, toiletries and household essentials for everyday life.</p>
+      <div class="cards" id="martProducts"></div>
+    </section>
+
+    <section id="pharmacy" class="section alt">
+      <h2>Our Pharmacy</h2>
+      <p class="section-text">Genuine medicines and health products from licensed pharmacists.</p>
+      <div class="cards" id="pharmacyProducts"></div>
+    </section>
+
+    <section id="services" class="section">
+      <h2>Our Services</h2>
+      <p class="section-text">Everything we offer, from medication advice to health checks.</p>
+      <div class="cards" id="shopServices"></div>
+    </section>
+  </main>
+  
+  <footer class="footer">
+    <div class="footer-grid">
+      <div>
+        <h3>MyWebsite</h3>
+        <p>Your trusted pharmacy and shopping mart.</p>
+      </div>
+      <div>
+        <h4>Contact</h4>
+        <p>Location: Pantang Village Road, Accra Near Mr.Smith Hotel</p>
+        <p>Phone: +233 55 921 2092 / +233 20 074 4292</p>
+      </div>
+    </div>
+    <p class="footer-bottom">© 2026 MyWebsite. All rights reserved.</p>
+  </footer>
+
+<script src="js/main.js"></script>
+</body>
+</html>
