@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Mipill Admin</title>
+  <link rel="stylesheet" href="css/styles.css">
+  <link rel="icon" type="image/png" href="images/logo.png">
+</head>
+<body>
+  <header class="navbar">
+    <a href="index.html" class="logo"><img src="images/logo.png" alt="">Mipill</a>
+    <button class="clear-btn" id="logout" style="background:#fff" hidden>Log out</button>
+  </header>
+  <main class="admin">
+    <p id="status" role="status"></p>
+    <form id="login">
+      <label>Your name <input id="username" required autocomplete="username" autocapitalize="none"></label>
+      <label>Password or one-time code <input type="password" id="password" required autocomplete="current-password"></label>
+      <button class="add-btn">Log in</button>
+    </form>
+    <form id="create" hidden>
+      <h2>Create your password</h2>
+      <label>New password (8 characters or more) <input type="password" id="newPassword" required minlength="8" autocomplete="new-password"></label>
+      <label>Type it again <input type="password" id="repeat" required autocomplete="new-password"></label>
+      <button class="add-btn">Save password</button>
+    </form>
+    <div id="panel" hidden>
+      <form id="userForm" hidden>
+        <h2>Workers</h2>
+        <label>Worker's name <input id="worker" required pattern="[A-Za-z0-9]{2,20}" autocapitalize="none"></label>
+        <button class="add-btn">Add worker</button>
+        <p id="code"></p>
+        <div id="users"></div>
+      </form>
+      <form id="editor">
+        <h2 id="formTitle">Add item</h2>
+        <label>Name <input id="name" required maxlength="80"></label>
+        <label>Price (GHC) <input id="price" type="number" min="0" step="0.01" required></label>
+        <label>Section <select id="category"><option value="mart">Mart</option><option value="pharmacy">Pharmacy</option></select></label>
+        <label>Picture <input id="photo" type="file" accept="image/*"></label>
+        <button class="add-btn">Save item</button>
+        <button type="button" class="clear-btn" id="cancel">Cancel</button>
+      </form>
+      <input type="search" id="find" placeholder="Find an item..." aria-label="Find an item">
+      <div id="list"></div>
+    </div>
+  </main>
+  <script src="js/admin.js"></script>
+</body>
+</html>

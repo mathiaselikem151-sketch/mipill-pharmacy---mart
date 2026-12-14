@@ -1,6 +1,7 @@
 const FEATURED_IDS = [1,2, 7, 4];
 const HOME_SERVICE_COUNT = 4;
-const products = [
+let cartModal = null;
+let products = [
 
   { id: 4,  name: "Grocery Essentials Pack", price: 20.0, category: "mart", image: "Grocery Essentials Pack,.jpg" },
   { id: 5,  name: "Toiletries Bundle",       price: 12.0, category: "mart", image: "Toiletries Bundle.jpg" },
@@ -63,14 +64,15 @@ const services = [
 const PLACEHOLDER = "images/placeholder.jpg";
 const onError = `onerror="this.onerror=null;this.src='${PLACEHOLDER}'"`;
 
-const productImg = p => `images/products/${encodeURIComponent(p.image)}`;
+const productImg = p => /^https?:|^images\//.test(p.image) ? p.image : `images/products/${encodeURIComponent(p.image)}`;
+const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
 const serviceImg = s => encodeURI(s.image);
 
 const productCard = p => `
   <div class="card">
-    <img class="contain" src="${productImg(p)}" alt="${p.name}" loading="lazy" ${onError}>
-    <h3>${p.name}</h3>
+    <img class="contain" src="${productImg(p)}" alt="${esc(p.name)}" loading="lazy" ${onError}>
+    <h3>${esc(p.name)}</h3>
     <p class="price">GHC${p.price.toFixed(2)}</p>
     <button class="add-btn" data-id="${p.id}">Add to Cart</button>
   </div>`;
@@ -87,7 +89,9 @@ const clean = s => s.toLowerCase().trim();
 
 const sections = {
 
-  homeProducts: () => products.filter(p => FEATURED_IDS.includes(p.id)).map(productCard),
+  homeProducts: () => [...products]
+    .sort((a, b) => FEATURED_IDS.includes(b.id) - FEATURED_IDS.includes(a.id))
+    .slice(0, FEATURED_IDS.length).map(productCard),
   homeServices: () => services.slice(0, HOME_SERVICE_COUNT).map(serviceCard),
 
   martProducts:     q => byCategory("mart").filter(p => matches(p, q)).map(productCard),
@@ -108,6 +112,16 @@ function fillSections(query = "") {
 }
 
 fillSections();
+
+// Load the latest items saved in the admin page. The list above is the fallback.
+fetch("/api/catalog", { cache: "no-store" })
+  .then(r => r.ok ? r.json() : Promise.reject())
+  .then(data => {
+    products = data.products;
+    fillSections(document.getElementById("searchInput")?.value || "");
+    saveCart(getCart().filter(c => products.some(p => p.id === c.id)));
+  })
+  .catch(() => {});
 
 const searchForm = document.getElementById("searchForm");
 const searchInput = document.getElementById("searchInput");
@@ -158,7 +172,6 @@ document.addEventListener("click", e => {
 
 
 const cartBtn = document.getElementById("cartBtn");
-let cartModal = null;
 
 if (cartBtn) {
   cartModal = document.createElement("div");
@@ -228,9 +241,9 @@ function renderCart() {
     <div class="cart-list">
       ${items.map(i => `
         <div class="cart-item">
-          <img class="cart-img" src="${productImg(i)}" alt="${i.name}" ${onError}>
+          <img class="cart-img" src="${productImg(i)}" alt="${esc(i.name)}" ${onError}>
           <div class="cart-info">
-            <h3>${i.name}</h3>
+            <h3>${esc(i.name)}</h3>
             <p>GHC${i.price.toFixed(2)} each</p>
           </div>
           <div class="qty-box">
