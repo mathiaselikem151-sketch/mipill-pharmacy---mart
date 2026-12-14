@@ -45,6 +45,11 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (code, error) => res.status(code).json({ error });
   try {
+        if (req.query?.check !== undefined) return res.json({
+      environment: process.env.VERCEL_ENV,
+      superPasswordFound: !!process.env.ADMIN_SUPER_PASSWORD?.trim(),
+      secretFound: !!process.env.ADMIN_SECRET
+    });
     if (req.method === "GET") return res.json({ products: (await load()).products });
     if (req.method !== "POST") return fail(405, "Not allowed");
 
