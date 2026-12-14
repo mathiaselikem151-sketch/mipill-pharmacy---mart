@@ -58,12 +58,13 @@ Admin page (add, edit, remove items)
 /=============================================/
 Open https://mipill-pharmacy.vercel.app/admin.html
 
-One-time setup on Vercel:
-1. Project > Storage > Create > Blob. Choose PUBLIC access and connect it to this project.
-2. Project > Settings > Environment Variables: add ADMIN_SUPER_PASSWORD and ADMIN_WORKER_PASSWORD.
-3. Upload these files and redeploy.
+Setup on Vercel:
+1. Storage: a PUBLIC Blob store connected to the project.
+2. Environment Variables (Secret, Production and Preview):
+   ADMIN_SUPER_PASSWORD = the superadmin password
+   ADMIN_SECRET = a long random text. Never change it, or all workers must be added again.
+3. Upload the files and redeploy.
 
-Superadmin can add, edit and remove. Workers can add and edit.
-To change a password, edit the variable and redeploy.
-Do not write the passwords in any website file.
-The admin does not work when index.html is opened by double-click.
+Superadmin: log in with the name superadmin. Can do everything, add/remove workers and reset passwords.
+Workers: log in with their name and one-time code, then create their own password. Can add and edit items.
+The superadmin password is changed in Vercel, then redeploy.

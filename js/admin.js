@@ -1,5 +1,5 @@
 const $ = id => document.getElementById(id);
-let password = "", role = "", products = [], editing = null;
+let username = "", password = "", role = "", users = [], products = [], editing = null;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 const src = p => /^https?:|^images\//.test(p.image) ? p.image : `images/products/${encodeURIComponent(p.image)}`;
@@ -9,20 +9,29 @@ async function api(body) {
   const res = await fetch("/api/catalog", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ password, ...body })
+    body: JSON.stringify({ name: username, password, ...body })
   }).catch(() => null);
   const data = await res?.json().catch(() => null);
   if (!res?.ok || !data) {
     $("status").textContent = data?.error || "The admin only works on the online (Vercel) website.";
     return false;
   }
-  ({ role, products } = data);
+  role = data.role || role;
+  products = data.products || products;
+  users = data.users || users;
   $("status").textContent = "";
   render();
-  return true;
+  return data;
 }
 
 function render() {
+  $("userForm").hidden = role !== "superadmin";
+  $("users").innerHTML = users.map(u => `
+    <div class="admin-row">
+      <span>${esc(u)}</span>
+      <button type="button" class="add-btn" data-reset="${esc(u)}">Reset password</button>
+      <button type="button" class="clear-btn" data-remove="${esc(u)}">Remove</button>
+    </div>`).join("");
   const q = $("find").value.toLowerCase();
   $("list").innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => `
     <div class="admin-row">
@@ -55,10 +64,47 @@ async function shrink(file) {
 
 $("login").onsubmit = async e => {
   e.preventDefault();
-  password = $("password").value;
-  if (!await api({ action: "login" })) return;
+  username = $("username").value.trim().toLowerCase();
+  password = $("password").value.trim();
+  const data = await api({ action: "login" });
+  if (!data) return;
   $("login").hidden = true;
-  $("panel").hidden = $("logout").hidden = false;
+  $("create").hidden = !data.needPassword;
+  $("panel").hidden = !!data.needPassword;
+  $("logout").hidden = false;
+};
+
+$("create").onsubmit = async e => {
+  e.preventDefault();
+  const chosen = $("newPassword").value.trim();
+  if (chosen !== $("repeat").value.trim()) return $("status").textContent = "The two passwords do not match.";
+  if (!await api({ action: "setPassword", newPassword: chosen })) return;
+  password = chosen;
+  if (!await api({ action: "login" })) return;
+  $("create").hidden = true;
+  $("panel").hidden = false;
+};
+
+async function manage(action, target) {
+  const data = await api({ action, target });
+  if (!data) return;
+  $("code").textContent = data.code ? `Give ${data.who} this one-time code (shown only now): ${data.code}` : "";
+  $("userForm").reset();
+}
+
+$("userForm").onsubmit = e => {
+  e.preventDefault();
+  const who = $("worker").value.trim().toLowerCase();
+  if (users.includes(who)) return $("status").textContent = "That name exists. Use Reset password.";
+  manage("addUser", who);
+};
+
+$("users").onclick = e => {
+  const { reset: who, remove } = e.target.dataset;
+  if (!who && !remove) return;
+  // Ask with a second tap before changing someone's access
+  if (!e.target.dataset.sure) { e.target.dataset.sure = 1; e.target.textContent = "Tap again"; return; }
+  manage(who ? "addUser" : "removeUser", who || remove);
 };
 
 $("editor").onsubmit = async e => {
