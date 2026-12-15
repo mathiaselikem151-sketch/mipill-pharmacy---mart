@@ -67,13 +67,16 @@ const onError = `onerror="this.onerror=null;this.src='${PLACEHOLDER}'"`;
 const productImg = p => /^https?:|^images\//.test(p.image) ? p.image : `images/products/${encodeURIComponent(p.image)}`;
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
 
+const finalPrice = p => Math.round(p.price * (100 - (p.discount || 0))) / 100;
+
 const serviceImg = s => encodeURI(s.image);
 
 const productCard = p => `
-  <div class="card">
+  <div class="card product">
+    ${p.discount ? `<span class="badge">-${p.discount}%</span>` : ""}
     <img class="contain" src="${productImg(p)}" alt="${esc(p.name)}" loading="lazy" ${onError}>
     <h3>${esc(p.name)}</h3>
-    <p class="price">GHC${p.price.toFixed(2)}</p>
+    <p class="price">${p.discount ? `<s>GHC${p.price.toFixed(2)}</s> ` : ""}GHC${finalPrice(p).toFixed(2)}</p>
     <button class="add-btn" data-id="${p.id}">Add to Cart</button>
   </div>`;
 
@@ -222,7 +225,7 @@ if (cartBtn) {
 
 const cartItems = () =>
   getCart()
-    .map(c => ({ ...products.find(p => p.id === c.id), qty: c.qty }))
+    .map(c => { const p = products.find(p => p.id === c.id); return p ? { ...p, price: finalPrice(p), qty: c.qty } : {}; })
     .filter(i => i.name);
 
 function renderCart() {

@@ -45,11 +45,6 @@ export default async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
   const fail = (code, error) => res.status(code).json({ error });
   try {
-        if (req.query?.check !== undefined) return res.json({
-      environment: process.env.VERCEL_ENV,
-      superPasswordFound: !!process.env.ADMIN_SUPER_PASSWORD?.trim(),
-      secretFound: !!process.env.ADMIN_SECRET
-    });
     if (req.method === "GET") return res.json({ products: (await load()).products });
     if (req.method !== "POST") return fail(405, "Not allowed");
 
@@ -98,7 +93,6 @@ export default async function handler(req, res) {
     if (action === "login") return res.json({ role, products, users: role === "superadmin" ? Object.keys(users) : [] });
 
     if (action === "delete") {
-      if (role !== "superadmin") return fail(403, "Only the superadmin can remove items");
       products = products.filter(p => p.id !== id);
     } else if (action === "save") {
       const title = String(product?.name || "").trim().slice(0, 80);
@@ -115,7 +109,8 @@ export default async function handler(req, res) {
         image = (await put("items/photo.jpg", Buffer.from(data, "base64"),
           { access: "public", addRandomSuffix: true, contentType: "image/jpeg" })).url;
       }
-      const item = { id: old?.id || Date.now(), name: title, price, category, image };
+      const discount = Math.min(90, Math.max(0, Math.round(Number(product?.discount) || 0)));
+      const item = { id: old?.id || Date.now(), discount, name: title, price, category, image };
       products = old ? products.map(p => p.id === item.id ? item : p) : [...products, item];
     } else return fail(400, "Unknown action");
 
