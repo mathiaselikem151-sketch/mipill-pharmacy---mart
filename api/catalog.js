@@ -122,6 +122,6 @@ export default async function handler(req, res) {
     return res.json({ role, products });
   } catch (err) {
     console.error(err);
-    return fail(500, "Could not save or load. Check the Blob store is connected, then try again.");
+    return fail(500, "Could not save or load: " + (err?.message || "unknown error"));
   }
 }
