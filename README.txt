@@ -66,5 +66,5 @@ Setup on Vercel:
 3. Upload the files and redeploy.
 
 Superadmin: log in with the name superadmin. Can do everything, add/remove workers and reset passwords.
-Workers: log in with their name and one-time code, then create their own password. Can add and edit items.
+Workers: log in with their name and one-time code, then create their own password. Can add, edit and remove items, but not manage users.
 The superadmin password is changed in Vercel, then redeploy.

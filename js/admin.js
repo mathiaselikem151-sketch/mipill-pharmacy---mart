@@ -2,7 +2,7 @@ const $ = id => document.getElementById(id);
 let username = "", password = "", role = "", users = [], products = [], editing = null;
 
 const esc = s => String(s).replace(/[&<>"']/g, c => `&#${c.charCodeAt(0)};`);
-const src = p => /^https?:|^images\//.test(p.image) ? p.image : `images/products/${encodeURIComponent(p.image)}`;
+const src = p => /^https?:|^data:|^images\//.test(p.image) ? p.image : `images/products/${encodeURIComponent(p.image)}`;
 
 async function api(body) {
   $("status").textContent = "Please wait...";
@@ -33,13 +33,20 @@ function render() {
       <button type="button" class="clear-btn" data-remove="${esc(u)}">Remove</button>
     </div>`).join("");
   const q = $("find").value.toLowerCase();
-  $("list").innerHTML = products.filter(p => p.name.toLowerCase().includes(q)).map(p => `
+  const sections = [["pharmacy", "Pharmacy"], ["mart", "Mart"]].map(([key, title]) => ({
+    key, title,
+    items: products.filter(p => p.category === key && p.name.toLowerCase().includes(q))
+  }));
+  const row = p => `
     <div class="admin-row">
       <img src="${esc(src(p))}" alt="">
-      <span><b>${esc(p.name)}</b><br>GHC${p.price.toFixed(2)} (${p.category})</span>
+      <span><b>${esc(p.name)}</b><br>GHC${p.price.toFixed(2)}${p.discount ? `, ${p.discount}% off` : ""}</span>
       <button class="add-btn" data-edit="${p.id}">Edit</button>
-      ${role === "superadmin" ? `<button class="clear-btn" data-del="${p.id}">Remove</button>` : ""}
-    </div>`).join("");
+      <button class="clear-btn" data-del="${p.id}">Remove</button>
+    </div>`;
+  $("list").innerHTML = `<div class="jump">${sections.map(s =>
+      `<button type="button" class="add-btn" data-jump="${s.key}">${s.title} (${s.items.length})</button>`).join("")}</div>` +
+    sections.map(s => `<h3 id="sec-${s.key}">${s.title}</h3>${s.items.map(row).join("") || "<p>No items here.</p>"}`).join("");
 }
 
 function reset() {
@@ -112,11 +119,11 @@ $("editor").onsubmit = async e => {
   const button = e.submitter;
   button.disabled = true;
   try {
-    const file = $("photo").files[0];
+    const file = $("camera").files[0] || $("photo").files[0];
     const ok = await api({
       action: "save",
       photo: file ? await shrink(file) : null,
-      product: { id: editing, name: $("name").value, price: $("price").value, category: $("category").value }
+      product: { id: editing, name: $("name").value, price: $("price").value, discount: $("discount").value, category: $("category").value }
     });
     if (ok) { reset(); $("status").textContent = "Saved."; }
   } catch {
@@ -126,13 +133,15 @@ $("editor").onsubmit = async e => {
 };
 
 $("list").onclick = async e => {
-  const { edit, del } = e.target.dataset;
+  const { edit, del, jump } = e.target.dataset;
+  if (jump) $(`sec-${jump}`).scrollIntoView({ behavior: "smooth" });
   if (edit) {
     const p = products.find(p => p.id === Number(edit));
     reset();
     editing = p.id;
     $("name").value = p.name;
     $("price").value = p.price;
+    $("discount").value = p.discount || 0;
     $("category").value = p.category;
     $("formTitle").textContent = "Edit item";
     $("editor").scrollIntoView({ behavior: "smooth" });
@@ -144,6 +153,9 @@ $("list").onclick = async e => {
   }
 };
 
+// Only the most recently chosen picture is used
+$("photo").onchange = () => $("camera").value = "";
+$("camera").onchange = () => $("photo").value = "";
 $("find").oninput = render;
 $("cancel").onclick = reset;
 $("logout").onclick = () => location.reload();
