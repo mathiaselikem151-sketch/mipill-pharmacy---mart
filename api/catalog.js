@@ -20,7 +20,7 @@ async function loadUsers() {
 
 const options = (etag, contentType) => ({
   access: "public", contentType, cacheControlMaxAge: 60,
-  ...(etag ? { allowOverwrite: true, ifMatch: etag } : {})
+  allowOverwrite: true
 });
 
 async function saveUsers(users, etag) {
@@ -117,7 +117,7 @@ export default async function handler(req, res) {
     // ifMatch stops two people from silently overwriting each other's changes
     await put(FILE, JSON.stringify(products), {
       access: "public", contentType: "application/json", cacheControlMaxAge: 60,
-      ...(etag ? { allowOverwrite: true, ifMatch: etag } : {})
+     allowOverwrite: true
     });
     return res.json({ role, products });
   } catch (err) {
